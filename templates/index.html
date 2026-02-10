@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Log Monitor</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        .Error { color: red; font-weight: bold; }
+        .Warning { color: orange; }
+    </style>
+</head>
+<body>
+    <h2>System Logs</h2>
+    <button onclick="loadLogs()">Refresh Logs</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Service Name</th>
+                <th>Message</th>
+                <th>Level</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody id="logTableBody">
+            </tbody>
+    </table>
+
+    <script>
+        async function loadLogs() {
+            // 1. Fetch data from our Flask API
+            const response = await fetch('/api/logs');
+            const logs = await response.json();
+
+            const tableBody = document.getElementById('logTableBody');
+            tableBody.innerHTML = ''; // Clear old data
+
+            // 2. Loop through each log and add a row to the table
+            logs.forEach(log => {
+                const row = `<tr>
+                    <td>${log.id}</td>
+                    <td>${log.service_name}</td>
+                    <td>${log.message}</td>
+                    <td class="${log.level}">${log.level}</td>
+                    <td>${log.timestamp}</td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        // Load logs automatically when page opens
+        loadLogs();
+    </script>
+</body>
+</html>
